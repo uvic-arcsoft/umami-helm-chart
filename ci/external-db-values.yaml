@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# CI: external PostgreSQL database
+postgresql:
+  enabled: false
+
+database:
+  external:
+    host: db.example.com
+    port: "5432"
+    name: umami
+    username: umami_user
+    password: "ci-password"
+    init:
+      enabled: true
+      adminExistingSecret: postgres-admin

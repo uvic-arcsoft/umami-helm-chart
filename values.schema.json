@@ -1,0 +1,584 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Umami Helm Chart Values",
+  "description": "Values for the Umami Helm chart - privacy-first web analytics with PostgreSQL backend",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "nameOverride": {
+      "type": "string",
+      "description": "Override the chart name used in resource names",
+      "default": ""
+    },
+    "fullnameOverride": {
+      "type": "string",
+      "description": "Override the full release name used in resource names",
+      "default": ""
+    },
+    "commonLabels": {
+      "type": "object",
+      "description": "Labels added to every resource created by this chart"
+    },
+    "replicaCount": {
+      "type": "integer",
+      "description": "Number of Umami application replicas",
+      "minimum": 1,
+      "default": 1
+    },
+    "image": {
+      "type": "object",
+      "description": "Container image configuration",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "description": "Umami container image",
+          "default": "ghcr.io/umami-software/umami"
+        },
+        "tag": {
+          "type": "string",
+          "description": "Image tag",
+          "default": "3.1.0"
+        },
+        "pullPolicy": {
+          "type": "string",
+          "description": "Image pull policy",
+          "enum": ["Always", "IfNotPresent", "Never"],
+          "default": "IfNotPresent"
+        }
+      }
+    },
+    "imagePullSecrets": {
+      "type": "array",
+      "description": "Image pull secrets for private registries",
+      "items": {
+        "type": "object"
+      }
+    },
+    "umami": {
+      "type": "object",
+      "description": "Umami application configuration",
+      "additionalProperties": false,
+      "properties": {
+        "port": {
+          "type": "integer",
+          "description": "Application port",
+          "default": 3000
+        },
+        "appSecret": {
+          "type": "string",
+          "description": "Secret used for hashing (auto-generated if empty)",
+          "default": ""
+        },
+        "existingSecret": {
+          "type": "string",
+          "description": "Existing secret containing the APP_SECRET key",
+          "default": ""
+        },
+        "existingSecretKey": {
+          "type": "string",
+          "description": "Key in the existing secret",
+          "default": "app-secret"
+        },
+        "disableTelemetry": {
+          "type": "boolean",
+          "description": "Disable telemetry",
+          "default": true
+        },
+        "disableUpdates": {
+          "type": "boolean",
+          "description": "Disable upstream update checks",
+          "default": true
+        },
+        "disableBotCheck": {
+          "type": "boolean",
+          "description": "Disable bot detection",
+          "default": false
+        },
+        "cloudMode": {
+          "type": "boolean",
+          "description": "Disable users, teams, and websites settings pages",
+          "default": false
+        },
+        "forceSSL": {
+          "type": "boolean",
+          "description": "Enable Umami FORCE_SSL",
+          "default": false
+        },
+        "clientIpHeader": {
+          "type": "string",
+          "description": "HTTP header used to determine client IP behind reverse proxies",
+          "default": ""
+        },
+        "collectApiEndpoint": {
+          "type": "string",
+          "description": "Custom collection endpoint",
+          "default": ""
+        },
+        "corsMaxAge": {
+          "type": ["string", "integer"],
+          "description": "CORS preflight max age in seconds",
+          "default": ""
+        },
+        "allowedFrameUrls": {
+          "type": "string",
+          "description": "Space-delimited URLs allowed to frame Umami",
+          "default": ""
+        },
+        "debug": {
+          "type": "string",
+          "description": "Debug namespaces",
+          "default": ""
+        },
+        "trackerScriptName": {
+          "type": "string",
+          "description": "Custom tracker script name (for ad-blocker bypass)",
+          "default": ""
+        },
+        "extraEnv": {
+          "type": "array",
+          "description": "Extra environment variables for the container",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "description": "External database configuration",
+      "additionalProperties": false,
+      "properties": {
+        "external": {
+          "type": "object",
+          "description": "External PostgreSQL configuration (used when postgresql subchart is disabled)",
+          "properties": {
+            "host": {
+              "type": "string",
+              "description": "Database host",
+              "default": ""
+            },
+            "port": {
+              "type": ["string", "integer"],
+              "description": "Database port",
+              "default": "5432"
+            },
+            "name": {
+              "type": "string",
+              "description": "Database name",
+              "default": "umami"
+            },
+            "username": {
+              "type": "string",
+              "description": "Database username",
+              "default": "umami"
+            },
+            "password": {
+              "type": "string",
+              "description": "Database password",
+              "default": ""
+            },
+            "existingSecret": {
+              "type": "string",
+              "description": "Existing secret containing the database password",
+              "default": ""
+            },
+            "existingSecretPasswordKey": {
+              "type": "string",
+              "description": "Key in the existing secret containing the password",
+              "default": "password"
+            },
+            "init": {
+              "type": "object",
+              "description": "Optional external PostgreSQL preparation before Umami starts",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Prepare an external PostgreSQL database before Umami starts",
+                  "default": false
+                },
+                "image": {
+                  "type": "string",
+                  "description": "PostgreSQL client image used by the init container",
+                  "default": "docker.io/library/postgres:18-alpine"
+                },
+                "adminUsername": {
+                  "type": "string",
+                  "description": "Administrative database user used by the init container",
+                  "default": "postgres"
+                },
+                "adminExistingSecret": {
+                  "type": "string",
+                  "description": "Existing secret containing the administrative database password",
+                  "default": ""
+                },
+                "adminExistingSecretPasswordKey": {
+                  "type": "string",
+                  "description": "Key in the admin secret containing the administrative database password",
+                  "default": "postgres-password"
+                },
+                "sql": {
+                  "type": "string",
+                  "description": "SQL executed before Umami starts",
+                  "default": "CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "description": "ServiceAccount configuration",
+      "additionalProperties": false,
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "description": "Create a ServiceAccount",
+          "default": false
+        },
+        "name": {
+          "type": "string",
+          "description": "ServiceAccount name",
+          "default": ""
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Annotations for the ServiceAccount"
+        },
+        "automountServiceAccountToken": {
+          "type": "boolean",
+          "description": "Mount Kubernetes API credentials into pods",
+          "default": false
+        }
+      }
+    },
+    "service": {
+      "type": "object",
+      "description": "Service configuration",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Service type",
+          "enum": ["ClusterIP", "NodePort", "LoadBalancer"],
+          "default": "ClusterIP"
+        },
+        "port": {
+          "type": "integer",
+          "description": "HTTP service port",
+          "default": 80
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Annotations for the Service"
+        },
+        "ipFamilyPolicy": {
+          "type": "string",
+          "description": "Service IP family policy",
+          "default": ""
+        },
+        "ipFamilies": {
+          "type": "array",
+          "description": "Ordered Service IP families",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "description": "Ingress configuration for Umami",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable ingress for Umami",
+          "default": false
+        },
+        "ingressClassName": {
+          "type": "string",
+          "description": "Ingress class name (for example: traefik, nginx)",
+          "default": "traefik"
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Annotations for the ingress"
+        },
+        "hosts": {
+          "type": "array",
+          "description": "Ingress hosts",
+          "items": {
+            "type": "object",
+            "properties": {
+              "host": { "type": "string" },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": { "type": "string" },
+                    "pathType": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tls": {
+          "type": "array",
+          "description": "Ingress TLS configuration",
+          "items": {
+            "type": "object",
+            "properties": {
+              "hosts": { "type": "array", "items": { "type": "string" } },
+              "secretName": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "gatewayAPI": {
+      "type": "object",
+      "description": "Gateway API HTTPRoute configuration",
+      "additionalProperties": true,
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "parentRefs": { "type": "array", "items": { "type": "object" } },
+        "hostnames": { "type": "array", "items": { "type": "string" } },
+        "annotations": { "type": "object" },
+        "matches": { "type": "array", "items": { "type": "object" } },
+        "filters": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "externalSecrets": {
+      "type": "object",
+      "description": "External Secrets Operator resources",
+      "additionalProperties": true,
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "apiVersion": { "type": "string", "default": "external-secrets.io/v1" },
+        "refreshInterval": { "type": "string", "default": "1h" },
+        "secretStoreRef": { "type": "object", "additionalProperties": true },
+        "target": { "type": "object", "additionalProperties": true },
+        "app": { "type": "object", "additionalProperties": true },
+        "database": { "type": "object", "additionalProperties": true },
+        "backup": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "probes": {
+      "type": "object",
+      "description": "Health probe configuration",
+      "additionalProperties": false,
+      "properties": {
+        "startup": {
+          "type": "object",
+          "description": "Startup probe configuration",
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "path": { "type": "string", "default": "/api/heartbeat" },
+            "initialDelaySeconds": { "type": "integer", "default": 30 },
+            "periodSeconds": { "type": "integer" },
+            "timeoutSeconds": { "type": "integer" },
+            "failureThreshold": { "type": "integer" }
+          }
+        },
+        "liveness": {
+          "type": "object",
+          "description": "Liveness probe configuration",
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "path": { "type": "string", "default": "/api/heartbeat" },
+            "initialDelaySeconds": { "type": "integer" },
+            "periodSeconds": { "type": "integer" },
+            "timeoutSeconds": { "type": "integer" },
+            "failureThreshold": { "type": "integer" }
+          }
+        },
+        "readiness": {
+          "type": "object",
+          "description": "Readiness probe configuration",
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "path": { "type": "string", "default": "/api/heartbeat" },
+            "initialDelaySeconds": { "type": "integer" },
+            "periodSeconds": { "type": "integer" },
+            "timeoutSeconds": { "type": "integer" },
+            "failureThreshold": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "description": "CPU and memory requests/limits for the main container"
+    },
+    "podSecurityContext": {
+      "type": "object",
+      "description": "Pod-level security context"
+    },
+    "securityContext": {
+      "type": "object",
+      "description": "Container-level security context"
+    },
+    "networkPolicy": {
+      "type": "object",
+      "description": "NetworkPolicy configuration",
+      "additionalProperties": true,
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "ingress": { "type": "object", "additionalProperties": true },
+        "egress": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "pdb": {
+      "type": "object",
+      "description": "PodDisruptionBudget configuration",
+      "additionalProperties": true,
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "minAvailable": { "type": ["integer", "string"], "default": 1 },
+        "maxUnavailable": { "type": ["integer", "string"], "default": "" }
+      }
+    },
+    "nodeSelector": {
+      "type": "object",
+      "description": "Node selector for pod scheduling"
+    },
+    "tolerations": {
+      "type": "array",
+      "description": "Tolerations for pod scheduling",
+      "items": { "type": "object" }
+    },
+    "affinity": {
+      "type": "object",
+      "description": "Affinity rules for pod scheduling"
+    },
+    "topologySpreadConstraints": {
+      "type": "array",
+      "description": "Topology spread constraints",
+      "items": { "type": "object" }
+    },
+    "priorityClassName": {
+      "type": "string",
+      "description": "Priority class name",
+      "default": ""
+    },
+    "terminationGracePeriodSeconds": {
+      "type": "integer",
+      "description": "Grace period for shutdown (seconds)",
+      "default": 30
+    },
+    "podLabels": {
+      "type": "object",
+      "description": "Additional labels for the pod"
+    },
+    "podAnnotations": {
+      "type": "object",
+      "description": "Additional annotations for the pod"
+    },
+    "extraVolumes": {
+      "type": "array",
+      "description": "Additional volumes for the pod",
+      "items": { "type": "object" }
+    },
+    "extraVolumeMounts": {
+      "type": "array",
+      "description": "Additional volume mounts for the container",
+      "items": { "type": "object" }
+    },
+    "extraManifests": {
+      "type": "array",
+      "description": "Extra Kubernetes manifests to deploy alongside the chart",
+      "items": { "type": "object" }
+    },
+    "backup": {
+      "type": "object",
+      "description": "Scheduled PostgreSQL backups to S3-compatible storage",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable scheduled backups to S3-compatible storage",
+          "default": false
+        },
+        "schedule": {
+          "type": "string",
+          "description": "Cron schedule for backups",
+          "default": "0 3 * * *"
+        },
+        "suspend": {
+          "type": "boolean",
+          "description": "Suspend the CronJob without deleting it",
+          "default": false
+        },
+        "concurrencyPolicy": {
+          "type": "string",
+          "description": "Concurrency policy for the CronJob",
+          "enum": ["Forbid", "Replace", "Allow"],
+          "default": "Forbid"
+        },
+        "archivePrefix": {
+          "type": "string",
+          "description": "Prefix for backup archive filenames",
+          "default": "umami"
+        },
+        "images": {
+          "type": "object",
+          "description": "Container images used for backup jobs"
+        },
+        "resources": {
+          "type": "object",
+          "description": "CPU and memory requests/limits for backup containers"
+        },
+        "s3": {
+          "type": "object",
+          "description": "S3-compatible storage configuration for backups"
+        },
+        "database": {
+          "type": "object",
+          "description": "Override database credentials for backup (uses app credentials if empty)"
+        }
+      }
+    },
+    "postgresql": {
+      "type": "object",
+      "description": "PostgreSQL subchart configuration",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Deploy PostgreSQL as a subchart",
+          "default": true
+        },
+        "architecture": {
+          "type": "string",
+          "description": "PostgreSQL architecture",
+          "default": "standalone"
+        },
+        "auth": {
+          "type": "object",
+          "description": "PostgreSQL authentication configuration",
+          "properties": {
+            "database": { "type": "string", "default": "umami" },
+            "username": { "type": "string", "default": "umami" },
+            "password": {
+              "type": "string",
+              "description": "PostgreSQL password (auto-generated if empty)",
+              "default": ""
+            }
+          }
+        },
+        "initdb": {
+          "type": "object",
+          "description": "Init scripts for PostgreSQL first boot (creates pgcrypto extension)",
+          "properties": {
+            "scripts": {
+              "type": "object",
+              "description": "SQL or shell scripts run during first initialization"
+            }
+          }
+        }
+      }
+    }
+  }
+}

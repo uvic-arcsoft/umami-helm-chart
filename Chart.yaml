@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: umami
+description: Umami privacy-first web analytics with PostgreSQL, Gateway API, External Secrets, backups, and production controls
+type: application
+version: 2.0.0
+appVersion: "3.1.0"
+kubeVersion: ">=1.26.0-0"
+maintainers:
+  - name: helmforgedev
+  - name: mberlofa
+keywords:
+  - analytics
+  - web-analytics
+  - privacy
+  - umami
+  - self-hosted
+  - postgresql
+  - gateway-api
+  - external-secrets
+  - session-replay
+home: https://helmforge.dev
+sources:
+  - https://github.com/helmforgedev/charts
+  - https://github.com/umami-software/umami
+icon: https://helmforge.dev/icons/charts/umami.png
+annotations:
+  artifacthub.io/changes: |
+    - kind: changed
+      description: "BREAKING: modernize production chart (#241)"
+  artifacthub.io/maintainers: |
+    - name: HelmForge
+      email: berlofa@helmforge.dev
+    - name: Maicon Berlofa
+      email: maicon.berloffa@gmail.com
+  helmforge.dev/maturity: stable
+  helmforge.dev/signed: gpg+cosign
+  artifacthub.io/signKey: |
+    fingerprint: 6748042FBAD8C2E11C65E564170D55148EB88A9D
+    url: https://repo.helmforge.dev/pgp-public-key.asc
+  helmforge.dev/repository: https://repo.helmforge.dev
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/category: monitoring-logging
+  artifacthub.io/links: |
+    - name: Official Website
+      url: https://umami.is
+    - name: Documentation
+      url: https://helmforge.dev/docs/charts/umami
+    - name: Source
+      url: https://github.com/helmforgedev/charts/tree/main/charts/umami
+    - name: support
+      url: https://github.com/helmforgedev/charts/issues
+dependencies:
+  - name: postgresql
+    version: 2.0.0
+    repository: oci://ghcr.io/helmforgedev/helm
+    condition: postgresql.enabled

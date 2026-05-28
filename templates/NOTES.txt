@@ -1,0 +1,77 @@
+Umami {{ .Chart.AppVersion }} was deployed.
+
+Release:   {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Chart:     {{ .Chart.Name }} {{ .Chart.Version }}
+
+Access:
+{{- if .Values.gatewayAPI.enabled }}
+  Gateway API HTTPRoute is enabled.
+  Hosts:
+{{- range .Values.gatewayAPI.hostnames }}
+    - https://{{ . }}/
+{{- else }}
+    - Check the attached Gateway listener hostnames.
+{{- end }}
+{{- else if .Values.ingress.enabled }}
+  Ingress is enabled.
+{{- range $host := .Values.ingress.hosts }}
+    - http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}/
+{{- end }}
+{{- else }}
+  Port-forward locally:
+    kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "umami.fullname" . }} 3000:{{ .Values.service.port }}
+
+  Open:
+    http://localhost:3000/
+{{- end }}
+
+Initial Umami credentials:
+  Username: admin
+  Password: umami
+
+Change the password after first login.
+
+Runtime:
+  Service:     {{ include "umami.fullname" . }}:{{ .Values.service.port }}
+  Database:    {{ include "umami.dbHost" . }}:{{ include "umami.dbPort" . }}/{{ include "umami.dbName" . }}
+  PostgreSQL:  {{ ternary "bundled HelmForge subchart" "external database" .Values.postgresql.enabled }}
+  APP_SECRET:  {{ include "umami.appSecretName" . }}/{{ include "umami.appSecretKey" . }}
+
+{{- if .Values.database.external.init.enabled }}
+External database preparation:
+  The prepare-external-db init container ran before Umami startup.
+  It uses {{ .Values.database.external.init.adminExistingSecret }}/{{ .Values.database.external.init.adminExistingSecretPasswordKey }} only during pod initialization.
+{{- end }}
+
+{{- if .Values.externalSecrets.enabled }}
+External Secrets:
+  external-secrets.io/v1 resources were rendered.
+  Confirm reconciliation before troubleshooting application startup:
+    kubectl get externalsecret -n {{ .Release.Namespace }}
+    kubectl describe externalsecret -n {{ .Release.Namespace }}
+{{- end }}
+
+{{- if .Values.networkPolicy.enabled }}
+NetworkPolicy:
+  NetworkPolicy is enabled. If Umami cannot reach PostgreSQL or external endpoints,
+  inspect egress rules and CNI enforcement.
+{{- end }}
+
+{{- if .Values.backup.enabled }}
+Backup:
+  S3-compatible backup CronJob is enabled.
+  Check jobs:
+    kubectl get cronjob,job -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+{{- end }}
+
+Health checks:
+  kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/name={{ include "umami.name" . }}
+  kubectl logs -n {{ .Release.Namespace }} -l app.kubernetes.io/name={{ include "umami.name" . }} --all-containers --tail=100
+  kubectl get events -n {{ .Release.Namespace }} --sort-by='.lastTimestamp'
+
+Upgrade note:
+  Umami can run database migrations on startup. Back up PostgreSQL before upgrading production releases.
+
+Documentation:
+  https://helmforge.dev/docs/charts/umami
